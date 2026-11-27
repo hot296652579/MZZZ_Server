@@ -1,0 +1,35 @@
+# 依赖
+node_modules/
+
+# 编译输出
+dist/
+build/
+*.tsbuildinfo
+
+# 环境变量与密钥（可提交 .env.example）
+.env
+.env.*
+!.env.example
+
+# 本地数据库文件
+data/
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+
+# 日志与缓存
+logs/
+*.log
+.npm/
+.pnpm-store/
+.cache/
+
+# 测试覆盖率
+coverage/
+
+# 系统与编辑器
+.DS_Store
+Thumbs.db
+.idea/
+*.swp
