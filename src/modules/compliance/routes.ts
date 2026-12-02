@@ -2,10 +2,11 @@ import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { dayKey, optionalUid, requireUid } from '../../common/auth.js';
 import { getSql } from '../../db/client.js';
-import { isDbReady } from '../../db/migrate.js';
+import { ensureSchema, isDbReady } from '../../db/migrate.js';
 
 export async function complianceRoutes(app: FastifyInstance) {
   app.post('/compliance/privacy', async (req, reply) => {
+    await ensureSchema();
     if (!isDbReady()) {
       return reply.code(503).send({ ok: false, message: '数据库未就绪' });
     }

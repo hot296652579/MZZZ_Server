@@ -56,3 +56,24 @@ export const TEST_ACCOUNTS: TestAccountRow[] = [
 export function findTestAccount(phone: string): TestAccountRow | null {
   return TEST_ACCOUNTS.find((item) => item.phone === phone) || null;
 }
+
+/** 与客户端 HandBookConfig 的 id 一致。高级测试号登录时全部解锁。 */
+export const ALL_HANDBOOK_IDS = [
+  'Key_normal',
+  'Magnetic',
+  'ScrewKnife',
+  'Brush',
+  'Clamp',
+  'qiqiu_2',
+  'Battery',
+  'FootBall',
+  'Loupe',
+  'Paper15',
+  'Wood',
+  'Fragment_1',
+];
+
+/** 高级测试号：成年高、未成年高，关卡进度是 30。 */
+export function isHighTestAccount(row: TestAccountRow): boolean {
+  return row.level >= 30;
+}

@@ -4,6 +4,7 @@ import { config } from './config.js';
 import { authRoutes } from './modules/auth/routes.js';
 import { complianceRoutes } from './modules/compliance/routes.js';
 import { playerRoutes } from './modules/player/routes.js';
+import { rechargeRoutes } from './modules/recharge/routes.js';
 import { shopRoutes } from './modules/shop/routes.js';
 
 const SEND = '\x1b[1;34m';
@@ -68,6 +69,7 @@ export function buildApp() {
   app.register(authRoutes);
   app.register(playerRoutes);
   app.register(shopRoutes);
+  app.register(rechargeRoutes);
   app.register(complianceRoutes);
 
   return app;

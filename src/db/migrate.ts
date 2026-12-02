@@ -1,23 +1,54 @@
-import { TEST_ACCOUNTS } from '../modules/auth/testAccounts.js';
+import { ALL_HANDBOOK_IDS, isHighTestAccount, TEST_ACCOUNTS } from '../modules/auth/testAccounts.js';
 import { getSql, hasDatabase } from './client.js';
 
 let ready = false;
+let opening: Promise<void> | null = null;
 
 export function isDbReady(): boolean {
   return ready;
 }
 
-/** 启动时建表，并补齐测试账号。库连不上时只打日志，不挡住 /health。 */
-export async function ensureSchema(): Promise<void> {
+function wait(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+/**
+ * 建表并补齐测试账号。
+ * 免费实例唤醒时数据库可能还没起来，连不上就过一会儿再试，不把进程标死。
+ */
+export function ensureSchema(): Promise<void> {
+  if (ready) {
+    return Promise.resolve();
+  }
+  if (!opening) {
+    opening = openSchema().finally(() => {
+      opening = null;
+    });
+  }
+  return opening;
+}
+
+async function openSchema(): Promise<void> {
   if (!hasDatabase()) {
     console.warn('未配置 DATABASE_URL，登录等接口不可用');
     return;
   }
   const sql = getSql();
-  try {
-    await sql`select 1`;
-  } catch (err) {
-    console.warn('数据库不可用，登录等接口会返回 503', err);
+  let connected = false;
+  for (let attempt = 1; attempt <= 5; attempt++) {
+    try {
+      await sql`select 1`;
+      connected = true;
+      break;
+    } catch (err) {
+      console.warn(`数据库第 ${attempt} 次连接失败`, err);
+      if (attempt < 5) {
+        await wait(2000);
+      }
+    }
+  }
+  if (!connected) {
+    console.warn('数据库不可用，下次请求会再试');
     return;
   }
 
@@ -88,6 +119,16 @@ export async function ensureSchema(): Promise<void> {
       reminded5 boolean not null default false,
       primary key (uid, day)
     );
+    create table if not exists recharge_orders (
+      id bigserial primary key,
+      uid text not null references users(uid),
+      goods_id text not null,
+      price_yuan int not null,
+      gold int not null,
+      channel text not null,
+      status int not null,
+      created_at bigint not null
+    );
   `);
 
   for (const row of TEST_ACCOUNTS) {
@@ -113,6 +154,13 @@ export async function ensureSchema(): Promise<void> {
         id_hash = excluded.id_hash,
         verify_time = excluded.verify_time
     `;
+    if (isHighTestAccount(row)) {
+      await sql`
+        update users
+        set handbook_unlocked = ${sql.json(ALL_HANDBOOK_IDS)}
+        where uid = ${row.uid}
+      `;
+    }
   }
   ready = true;
 }

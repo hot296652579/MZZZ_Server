@@ -3,7 +3,7 @@ import jwt from 'jsonwebtoken';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { config } from '../config.js';
 import { getSql } from '../db/client.js';
-import { isDbReady } from '../db/migrate.js';
+import { ensureSchema, isDbReady } from '../db/migrate.js';
 
 export const ACCESS_MS = 2 * 60 * 60 * 1000;
 export const REFRESH_MS = 30 * 24 * 60 * 60 * 1000;
@@ -60,6 +60,7 @@ export function optionalUid(req: FastifyRequest): string | null {
 }
 
 export async function requireUid(req: FastifyRequest, reply: FastifyReply): Promise<string | null> {
+  await ensureSchema();
   if (!isDbReady()) {
     reply.code(503).send({ ok: false, message: '数据库未就绪' });
     return null;

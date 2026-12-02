@@ -2,7 +2,7 @@ import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { bindDevice, DELETE_COOLING, hashToken, issueSession, makeToken, requireUid, signAccess, dayKey } from '../../common/auth.js';
 import { getSql } from '../../db/client.js';
-import { isDbReady } from '../../db/migrate.js';
+import { ensureSchema, isDbReady } from '../../db/migrate.js';
 import { findUser, findUserByPhone, settleDelete, toProfile } from '../player/profile.js';
 import { findTestAccount, TEST_CODE } from './testAccounts.js';
 
@@ -19,6 +19,7 @@ function dbDown(reply: { code: (n: number) => { send: (b: unknown) => unknown } 
 
 export async function authRoutes(app: FastifyInstance) {
   app.post('/auth/code', async (req, reply) => {
+    await ensureSchema();
     if (!isDbReady()) {
       return dbDown(reply);
     }
@@ -68,6 +69,7 @@ export async function authRoutes(app: FastifyInstance) {
   });
 
   app.post('/auth/login/phone', async (req, reply) => {
+    await ensureSchema();
     if (!isDbReady()) {
       return dbDown(reply);
     }
@@ -129,6 +131,7 @@ export async function authRoutes(app: FastifyInstance) {
   });
 
   app.post('/auth/login/guest', async (req, reply) => {
+    await ensureSchema();
     if (!isDbReady()) {
       return dbDown(reply);
     }
@@ -174,6 +177,7 @@ export async function authRoutes(app: FastifyInstance) {
   });
 
   app.post('/auth/refresh', async (req, reply) => {
+    await ensureSchema();
     if (!isDbReady()) {
       return dbDown(reply);
     }
